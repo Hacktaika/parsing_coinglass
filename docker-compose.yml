@@ -1,0 +1,39 @@
+services:
+  parsing-cripto:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: parsing-cripto
+    restart: unless-stopped
+    environment:
+      # Переменные окружения из .env файла (если есть)
+      - HEADLESS=true
+      - LOG_DIR=/app/logs
+      # Остальные переменные должны быть в .env файле или переданы через environment
+    env_file:
+      - .env
+    volumes:
+      # Монтируем .env файл (если нужно изменять без пересборки)
+      - ./.env:/app/.env:ro
+      # Монтируем cred.json (если нужно изменять без пересборки)
+      - ./cred.json:/app/cred.json:ro
+      # Монтируем директорию для логов (чтобы логи сохранялись на хосте)
+      - ./logs:/app/logs
+      # Монтируем thresholds.json (если нужно сохранять состояние)
+      - ./thresholds.json:/app/thresholds.json
+    networks:
+      - parsing-network
+    # Ограничения ресурсов (опционально)
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
+
+networks:
+  parsing-network:
+    driver: bridge
+
